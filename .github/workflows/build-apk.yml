@@ -68,11 +68,17 @@ jobs:
 
       - name: Firmar y compilar APK con nombre personalizado
         run: |
-          keytool -genkey -v -keystore artecreacion.keystore -alias acv_key -keyalg RSA -keysize 2048 -validity 10000 -storepass acv2026pass -keypass acv2026pass -dname "CN=Arte Creacion Visual, OU=Apps, O=ACV, L=Zapopan, S=Jalisco, C=MX"
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/artecreacion.keystore"
+          keytool -genkey -v -keystore "$KEYSTORE_PATH" -alias acv_key -keyalg RSA -keysize 2048 -validity 10000 -storepass acv2026pass -keypass acv2026pass -dname "CN=Arte Creacion Visual, OU=Apps, O=ACV, L=Zapopan, S=Jalisco, C=MX"
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease -Pandroid.injected.signing.store.file=../artecreacion.keystore -Pandroid.injected.signing.store.password=acv2026pass -Pandroid.injected.signing.key.alias=acv_key -Pandroid.injected.signing.key.password=acv2026pass
-          cp app/build/outputs/apk/release/app-release.apk ../ArteCreacionVisual-GPS.apk
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password=acv2026pass \
+            -Pandroid.injected.signing.key.alias=acv_key \
+            -Pandroid.injected.signing.key.password=acv2026pass
+          APK_RELEASE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          cp "$APK_RELEASE" "$GITHUB_WORKSPACE/ArteCreacionVisual-GPS.apk"
 
       - name: Publicar ArteCreacionVisual-GPS.apk
         uses: actions/upload-artifact@v4
