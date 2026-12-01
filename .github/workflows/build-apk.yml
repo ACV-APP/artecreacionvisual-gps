@@ -1,4 +1,4 @@
-name: Compilar APK Oficial Arte Creacion Visual GPS
+name: Compilar APK Oficial Arte Creación Visual GPS
 on:
   push:
     branches: [ main, master ]
