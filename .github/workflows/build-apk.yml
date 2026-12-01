@@ -26,7 +26,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
-          npx cap init "Arte Creacion Visual GPS" "mx.artecreacionvisual.gps" --web-dir=www
+          npx cap init "Arte Creación Visual GPS" "mx.artecreacionvisual.gps" --web-dir=www
           npx cap add android
 
       - name: Generar iconos oficiales desde icon.png
@@ -40,7 +40,7 @@ jobs:
             npx capacitor-assets generate --android
           fi
 
-      - name: Configurar permisos GPS y enlaces WhatsApp
+      - name: Configurar nombre con acento, permisos GPS y WhatsApp
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<\/manifest>/<uses-permission android:name="android.permission.INTERNET" \/><uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" \/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/><uses-feature android:name="android.hardware.location.gps" android:required="false" \/><\/manifest>/' $MANIFEST
@@ -49,7 +49,7 @@ jobs:
           cat << 'EOF' > $CONFIG
           {
             "appId": "mx.artecreacionvisual.gps",
-            "appName": "Arte Creacion Visual GPS",
+            "appName": "Arte Creación Visual GPS",
             "webDir": "www",
             "server": {
               "androidScheme": "https",
@@ -64,7 +64,19 @@ jobs:
             }
           }
           EOF
+
           npx cap sync android
+
+          STRINGS="android/app/src/main/res/values/strings.xml"
+          cat << 'EOF' > $STRINGS
+          <?xml version='1.0' encoding='utf-8'?>
+          <resources>
+              <string name="app_name">Arte Creación Visual GPS</string>
+              <string name="title_activity_main">Arte Creación Visual GPS</string>
+              <string name="package_name">mx.artecreacionvisual.gps</string>
+              <string name="custom_url_scheme">mx.artecreacionvisual.gps</string>
+          </resources>
+          EOF
 
       - name: Firmar y compilar APK con nombre personalizado
         run: |
